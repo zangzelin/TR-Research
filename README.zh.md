@@ -1,106 +1,40 @@
-<div align="center">
+<img src=".github/readme-assets/tr-research.svg" width="64" height="64" alt="" />
 
-<h1><img src=".github/readme-assets/openresearch.svg" alt="" width="56" align="absmiddle" /> OpenResearch</h1>
+# TR Research
 
-以本地为核心的研究智能体执行框架和工作空间。
+[English](README.md)
 
-<p><em>an <a href="https://alphaxiv.org"><img src=".github/readme-assets/alphaxiv.svg" alt="" width="18" height="18" align="absmiddle" /> alphaXiv</a> project</em></p>
+在本机查看一批实验的进度，从一条结果打开产生它的那次运行。TR Research 基于 [OpenResearch](https://github.com/alphaXiv/OpenResearch) 独立维护，不是 alphaXiv 的官方发行版。**RC1 是源码候选版，不提供桌面安装包。**
 
-<p>
-<a href="https://github.com/alphaXiv/OpenResearch/releases/latest"><img src="https://img.shields.io/github/v/release/alphaXiv/OpenResearch?style=flat-square" alt="Latest release" /></a>
-<a href="https://github.com/alphaXiv/OpenResearch/blob/main/LICENSE"><img src="https://img.shields.io/github/license/alphaXiv/OpenResearch?style=flat-square" alt="License" /></a>
-</p>
+## 查看一批实验
 
-<p><a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ru.md">Русский</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.te.md">తెలుగు</a></p>
+在本地普通项目中，打开 **工作区 → 研究 → 批次状态**，选择已有的批次目录。面板从 `state.json` 读取当前项目的轮次记录。没有关联目录时，面板不会拿实验数量估算进度。
 
-<p><img src=".github/readme-assets/openresearch-demo.gif" alt="OpenResearch desktop app: an agent searches alphaXiv to diagnose a training run, then opens its Trackio charts and result figures" width="680" /></p>
+一次运行已经结束，不代表整批实验已经结算。面板分别显示每轮的结算阶段和台账记录的核验结果。项目、实验和运行三个标识都与本机记录匹配时，才会出现通往原运行的链接。刷新不会改写台账，也不会重跑实验。`verified` 表示评测器记录了核验通过，不表示 TR Research 独立验证了研究结论。
 
-<hr />
+## 用四个整数试一次
 
-<p>无论你需要的是助手还是自主研究工具，OpenResearch 都将加速你的工作。 启动研究智能体，让它们查阅文献、提出假设、运行实验并生成研究成果。</p>
+在源码根目录运行以下命令，只需要 Python 3 标准库：
 
-<p>
-<a href="https://openresearch.sh/dl/macos?src=github"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme-assets/download-macos-dark.svg"><img src=".github/readme-assets/download-macos.svg" alt="Download OpenResearch for macOS" width="220" height="44" /></picture></a>
-<a href="https://openresearch.sh/dl/windows?src=github"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme-assets/download-windows-dark.svg"><img src=".github/readme-assets/download-windows.svg" alt="Download OpenResearch for Windows（测试版）" width="220" height="44" /></picture></a>
-<a href="https://openresearch.sh/dl/linux_x64?src=github"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme-assets/download-linux-dark.svg"><img src=".github/readme-assets/download-linux.svg" alt="Download OpenResearch for Linux" width="220" height="44" /></picture></a>
-</p>
-
-<p>
-<a href="https://openresearch.sh/docs"><img src=".github/readme-assets/action-documentation.svg" alt="Documentation" width="132" height="24" /></a><img src=".github/readme-assets/action-separator.svg" alt=" · " width="12" height="24" />
-<a href="https://github.com/alphaXiv/OpenResearch/releases"><img src=".github/readme-assets/action-releases.svg" alt="Releases" width="78" height="24" /></a>
-</p>
-
-<p><sub>macOS 11+ · Windows 测试版需要 <a href="https://gitforwindows.org">Git for Windows</a> · <a href="https://openresearch.sh/docs/install">Linux</a> 应用需要 glibc 2.35+</sub></p>
-
-<p><a href="https://trendshift.io/repositories/89363"><img src="https://trendshift.io/api/badge/repositories/89363" alt="GitHub Trending: #1 Repository of the Day" width="250" height="55" /></a>
-<a href="https://trendshift.io/repositories/89363?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-89363" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/89363/daily?language=Rust" alt="alphaXiv/OpenResearch | Trendshift" width="250" height="55" /></a></p>
-
-</div>
-
-## 开始使用
-
-**推荐使用 OpenResearch 桌面应用。** 下载适合你平台的版本：
-
-- [macOS](https://openresearch.sh/dl/macos?src=github)
-- [Windows（测试版）](https://openresearch.sh/dl/windows?src=github)
-- Linux: [x86_64](https://openresearch.sh/dl/linux_x64?src=github) · [ARM64](https://openresearch.sh/dl/linux_arm64?src=github)
-
-<details>
-<summary>更喜欢独立 CLI？在 macOS 或 Linux 上安装</summary>
-
-```sh
-curl -LsSf https://openresearch.sh/install.sh | sh
-orx up
+```bash
+python3 -I examples/public-batch/evaluate.py ./toy-batch --project example-project
 ```
 
-`orx up` 会打开位于 `http://127.0.0.1:4791` 的本地仪表盘。
+要在面板里查看示例，先把 `example-project` 换成本地测试项目的 ID，执行命令后再选择新建的 `toy-batch` 目录。示例用两个规则预测同一组四个整数：常数规则的平均绝对误差是 **3.0**，线性规则是 **0.0**。脚本写出 `scores.json` 和 `state.json`，不会覆盖已有目录。它没有提交实验，所以示例里不会出现原运行链接。
 
-在受管理的 Mac 上，设备管理策略可能会阻止通过 `install.sh` 安装的 CLI，因为它尚未签名。
-请使用已签名并经过公证的桌面应用。你也可以在应用的
-Settings → Updates → **Install the `orx` command** 中为终端安装 `orx`。
+## 从源码构建
 
-</details>
+按[开发说明](AGENTS.md)准备工具，在独立测试环境中构建，不要使用日常桌面应用的数据库。本地运行需要同时构建命令行程序和运行助手：
 
-在 [openresearch.sh](https://openresearch.sh) 创建账户，即可接收邮件更新
-并使用 OpenResearch 托管计算资源。
+```bash
+pnpm --dir ui install --frozen-lockfile
+pnpm --dir ui build
+cargo build --locked --bin orx --bin orx-host
+cargo test --locked --bin orx commands::up::batch_status::tests
+```
 
-## 工作原理
+## 范围与署名
 
-**使用你喜欢的编程智能体。** OpenResearch 原生兼容 <img src=".github/readme-assets/claude.svg" alt="" width="18" height="18" align="texttop" /> Claude Code,
-<img src=".github/readme-assets/codex.svg" alt="" width="18" height="18" align="texttop" /> Codex,
-<img src=".github/readme-assets/opencode.svg" alt="" width="18" height="18" align="texttop" /> OpenCode,
-<img src=".github/readme-assets/cursor.svg" alt="" width="18" height="18" align="texttop" /> Cursor，以及
-<img src=".github/readme-assets/antigravity.svg" alt="" width="18" height="18" align="texttop" /> Google Antigravity.
-你也可以通过以下工具在 OpenCode 中[使用本地模型](https://openresearch.sh/docs/agents)：
-<img src=".github/readme-assets/lmstudio.svg" alt="" width="18" height="18" align="texttop" /> LM Studio,
-<img src=".github/readme-assets/omlx.svg" alt="" width="18" height="18" align="texttop" /> oMLX,
-<img src=".github/readme-assets/rapid-mlx.svg" alt="" width="18" height="18" align="texttop" /> Rapid-MLX,
-<img src=".github/readme-assets/ollama.svg" alt="" width="18" height="18" align="texttop" /> Ollama，或自定义端点。
+本版不含真实研究数据、账号配置或私有评测器，不会恢复外部批次调度，也不提供自己的更新服务。主动使用上游的可选在线功能时，仍可能访问网络。
 
-**以最新文献为依据提出研究假设。** OpenResearch 集成 <img src=".github/readme-assets/alphaxiv.svg" alt="" width="18" height="18" align="absmiddle" /> alphaXiv、<img src=".github/readme-assets/biorxiv.svg" alt="" width="18" height="18" align="absmiddle" /> bioRxiv 和 <img src=".github/readme-assets/pubmed.svg" alt="" width="18" height="18" align="absmiddle" /> PubMed，让智能体能够查找相关论文、提出有依据的假设，并将实验与现有研究联系起来。
-
-**选择你的计算资源。** 在本地运行实验，或使用 SSH、
-Slurm,
-<img src=".github/readme-assets/kubernetes.svg" alt="" width="18" height="18" align="texttop" /> Kubernetes,
-<img src=".github/readme-assets/modal.svg" alt="" width="18" height="18" align="texttop" /> Modal,
-<img src=".github/readme-assets/thinking-machines.svg" alt="" width="18" height="18" align="texttop" /> Tinker,
-<img src=".github/readme-assets/ray.svg" alt="" width="18" height="18" align="texttop" /> Ray,
-<img src=".github/readme-assets/huggingface.svg" alt="" width="18" height="18" align="texttop" /> Hugging Face Jobs，以及
-OpenResearch 托管计算资源。
-
-**让智能体记住每一次实验。** OpenResearch 将每次实验记录在本地 SQL 数据库中，并将日志、代码
-和产物保存在你的机器上，让智能体能够从过去的结果中学习，
-并决定下一步尝试什么。桌面应用让你轻松查看智能体做了什么，
-并检查每个结果背后的证据。
-
-**保留并拥有你的研究。** 完全在本地运行。我们不收集你的代码或智能体执行轨迹。
-你的项目、对话、实验、日志和产物都保存在你的机器上，
-由你掌控。
-
-## 使用情况分析
-
-官方发布版本会发送与随机安装 ID 关联的粗粒度使用事件，你可以选择关闭。
-这些事件不包含代码、提示词、文件内容或路径、仓库名称、令牌、邮箱，
-以及项目或实验标识符。
-
-你可以在桌面应用的 Settings 中关闭使用情况分析，或运行 `orx telemetry off`。
+源码基于 OpenResearch 提交 `e9b80a6`。[上游原版说明](README.upstream.md)中的下载和支持渠道属于原项目，不是 TR Research 的发布渠道。保留原始 [MIT 许可与版权声明](LICENSE)；第三方素材仍适用各自的许可。

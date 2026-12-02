@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" role="img" aria-labelledby="title">
+  <title id="title">TR Research</title>
+  <rect width="80" height="80" rx="16" fill="#123E48"/>
+  <path fill="#FFF9EB" d="M10 22h28v8h-10v28h-8V30H10z"/>
+  <path fill="#FFF9EB" fill-rule="evenodd" d="M42 22h13a12 12 0 0 1 4 23.3L71 58H60L50 46v12h-8zm8 8v8h5a4 4 0 0 0 0-8z"/>
+  <path fill="#70DDCA" d="M10 64h18v4H10z"/>
+</svg>
