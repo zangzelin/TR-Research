@@ -4,18 +4,38 @@ use std::path::PathBuf;
 
 use crate::error::{anyhow, Result};
 
-#[cfg(target_os = "macos")]
 pub fn pick_folder() -> Result<Option<PathBuf>> {
+    pick_with_title("Choose a project folder")
+}
+
+pub fn pick_batch_folder() -> Result<Option<PathBuf>> {
+    pick_with_title("Choose the batch folder containing state.json")
+}
+
+#[cfg(unix)]
+fn picked_path(output: &[u8]) -> Option<PathBuf> {
+    use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
+    let path = output.strip_suffix(b"\n").unwrap_or(output);
+    (!path.is_empty()).then(|| PathBuf::from(OsStr::from_bytes(path)))
+}
+
+#[cfg(target_os = "macos")]
+fn pick_with_title(title: &'static str) -> Result<Option<PathBuf>> {
     let output = crate::process::command("osascript")
         .args([
             "-e",
-            "POSIX path of (choose folder with prompt \"Choose a project folder\")",
+            "on run argv",
+            "-e",
+            "return POSIX path of (choose folder with prompt (item 1 of argv))",
+            "-e",
+            "end run",
+            "--",
+            title,
         ])
         .output()
         .map_err(|error| anyhow!("Could not open the folder picker: {error}"))?;
     if output.status.success() {
-        let path = String::from_utf8_lossy(&output.stdout).trim().to_string();
-        return Ok((!path.is_empty()).then(|| PathBuf::from(path)));
+        return Ok(picked_path(&output.stdout));
     }
     let stderr = String::from_utf8_lossy(&output.stderr);
     if stderr.contains("-128") || stderr.to_ascii_lowercase().contains("user canceled") {
@@ -25,7 +45,7 @@ pub fn pick_folder() -> Result<Option<PathBuf>> {
 }
 
 #[cfg(target_os = "windows")]
-pub fn pick_folder() -> Result<Option<PathBuf>> {
+fn pick_with_title(title: &'static str) -> Result<Option<PathBuf>> {
     use raw_window_handle::{
         DisplayHandle, HasDisplayHandle, HasWindowHandle, RawWindowHandle, Win32WindowHandle,
         WindowHandle,
@@ -90,31 +110,19 @@ pub fn pick_folder() -> Result<Option<PathBuf>> {
         SetForegroundWindow(hwnd);
     }
     Ok(rfd::FileDialog::new()
-        .set_title("Choose a project folder")
+        .set_title(title)
         .set_parent(&owner)
         .pick_folder())
 }
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-pub fn pick_folder() -> Result<Option<PathBuf>> {
+fn pick_with_title(title: &'static str) -> Result<Option<PathBuf>> {
     for (program, args) in [
         (
             "zenity",
-            &[
-                "--file-selection",
-                "--directory",
-                "--title=Choose a project folder",
-            ][..],
+            ["--file-selection", "--directory", "--title", title],
         ),
-        (
-            "kdialog",
-            &[
-                "--getexistingdirectory",
-                ".",
-                "--title",
-                "Choose a project folder",
-            ][..],
-        ),
+        ("kdialog", ["--getexistingdirectory", ".", "--title", title]),
     ] {
         let mut picker = crate::process::command(program);
         picker.args(args);
@@ -129,8 +137,7 @@ pub fn pick_folder() -> Result<Option<PathBuf>> {
             Err(error) => return Err(anyhow!("Could not open the folder picker: {error}")),
         };
         if output.status.success() {
-            let path = String::from_utf8_lossy(&output.stdout).trim().to_string();
-            return Ok((!path.is_empty()).then(|| PathBuf::from(path)));
+            return Ok(picked_path(&output.stdout));
         }
         if output.status.code() == Some(1) {
             return Ok(None);

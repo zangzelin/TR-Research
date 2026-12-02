@@ -2261,6 +2261,8 @@ interface OperationStatus<T> extends OperationProgress {
   error: string | null;
 }
 
+import { BatchUnavailableError, readBatchStatus } from "./batchStatus";
+
 export function createApi(
   client: WorkspaceClient,
   invalidation: WorkspaceInvalidation,
@@ -2527,6 +2529,19 @@ export function createApi(
       return typeof body?.artifactsError === "string" ? body.artifactsError : undefined;
     });
 
+  const projectCollection = async <T,>(path: string, unavailable: new () => Error, signal?: AbortSignal) => {
+    const r = await fetch(path, { signal });
+    // Older servers may return the SPA fallback rather than a JSON collection.
+    if (r.status === 404) {
+      const missing = await r.clone().json().catch(() => null);
+      if (!missing || missing.error === "route not found") throw new unavailable();
+    }
+    if (r.ok && r.headers.get("content-type")?.includes("text/html")) throw new unavailable();
+    return json<T>(r);
+  };
+  const batchPath = (projectId: string) => `/api/projects/${encodeURIComponent(projectId)}/batch-status`;
+  const getBatchStatus = (projectId: string, signal?: AbortSignal) => projectCollection<unknown>(batchPath(projectId), BatchUnavailableError, signal).then(readBatchStatus);
+  const linkBatchFolder = (projectId: string) => post<unknown>(batchPath(projectId)).then(readBatchStatus);
   const listExperiments = (projectId: string, signal?: AbortSignal) =>
     get<{ experiments: Experiment[] }>(`/api/projects/${projectId}/experiments`, signal).then(
       (r) => r.experiments,
@@ -3608,6 +3623,8 @@ export function createApi(
     prewarmStarterPrompts,
     getProjectStarterPrompts,
     deleteProject,
+    getBatchStatus,
+    linkBatchFolder,
     listExperiments,
     getSessionExperiments,
     deleteExperiment,

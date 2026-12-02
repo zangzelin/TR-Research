@@ -1,5 +1,6 @@
 {
   "valid": [
+    "/projects/example/tasks/new?section=home",
     "/projects",
     "/projects/demo/tasks/new",
     "/projects/demo/tasks/archived",
@@ -24,6 +25,7 @@
     "/projects/demo/tasks/new?pane=%7B%22kind%22%3A%22file%22%2C%22path%22%3A%22paper.tex%22%2C%22line%22%3Anull%7D"
   ],
   "invalid": [
+    "/projects/example/tasks/other?section=home",
     "",
     "/",
     "/projects/demo",

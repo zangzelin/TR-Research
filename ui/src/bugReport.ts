@@ -3,8 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import type { LocalMachine, RuntimeInfo, UpdateStatus } from "./api";
 
 /** Canary and dev builds on this machine; stable releases never offer Report a bug. */
-export const bugReportsOffered = (runtime: RuntimeInfo, status: UpdateStatus | null | undefined) =>
-  runtime.kind === "local" && (runtime.buildChannel === "development" || (status?.build.startsWith("canary-") ?? false));
+export const bugReportsOffered = (_runtime: RuntimeInfo, _status: UpdateStatus | null | undefined) => false;
 
 /** The dev server's checkout, where it forked from main, and its pull request, from `ui/vite.config.ts`. */
 export type DevCheckout = { commit: string; base: string | null; pr: string | null };

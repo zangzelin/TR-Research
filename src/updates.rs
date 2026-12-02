@@ -779,6 +779,7 @@ pub enum UpdateTarget {
 /// must hold before orx overwrites itself. `force` waives only the two
 /// "something else is managing this binary" checks.
 pub fn preflight(force: bool) -> Result<UpdateTarget> {
+    if SOURCE_CANDIDATE { return Err(anyhow!("This independent source candidate has no release channel.")); }
     let exe = current_exe()?;
     let channel = detect_channel(&exe)?;
     let (receipt, prefix) = match channel {
@@ -1743,6 +1744,7 @@ fn relaunch_args(args: impl Iterator<Item = std::ffi::OsString>) -> Vec<std::ffi
 /// install would advertise — and endlessly re-attempt — a build that does not
 /// exist for it. `Ok(None)` means "nothing newer published for this channel".
 pub async fn fetch_latest_for_channel(timeout: Duration) -> Result<Option<LatestRelease>> {
+    if SOURCE_CANDIDATE { return Ok(None); }
     #[cfg(windows)]
     let mut canary_asset = None;
     let candidate = match current_channel() {
@@ -1966,7 +1968,10 @@ const WARNING_LABEL: &str = "Warning:";
 /// Whether the user has explicitly silenced the update check. When true, no
 /// warning is shown and no background refresh runs — the one escape hatch for
 /// anyone who can't tolerate the extra stderr line (including CI).
+pub(crate) const SOURCE_CANDIDATE: bool = true;
+
 fn opted_out() -> bool {
+    if SOURCE_CANDIDATE { return true; }
     std::env::var_os("ORX_NO_UPDATE_CHECK").is_some()
         // The generic convention honored by update-notifier and friends.
         || std::env::var_os("NO_UPDATE_NOTIFIER").is_some()

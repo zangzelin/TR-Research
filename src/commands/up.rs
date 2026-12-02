@@ -51,6 +51,7 @@ use crate::{browser, UpArgs};
 pub(crate) mod agent_tools;
 pub(crate) mod api_v2;
 pub(crate) mod compute_settings;
+mod batch_status;
 mod harness_setup;
 pub(crate) mod model_feed;
 mod network;
@@ -1091,7 +1092,9 @@ fn launch_admission(
 }
 
 fn router(state: AppState, remote_auth: Option<RemoteAuth>, reach: up_remote::Reach) -> Router {
+    let local_dashboard = remote_auth.is_none() && matches!(reach, up_remote::Reach::Loopback) && state.remote_instance_id.is_none();
     let app = Router::new()
+        .merge(batch_status::routes(local_dashboard))
         .route("/api/health", get(health))
         .route("/api/search", get(search::search))
         .route("/api/file-manager", get(file_manager))

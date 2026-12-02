@@ -94,6 +94,7 @@ import {
   type ChatMessage,
   type ChatSearchHit,
 } from "./api";
+import { BatchStatusPanel } from "./components/BatchStatusPanel";
 import { WorkspaceTools } from "./components/WorkspaceTools";
 import { ProjectTerminal } from "./components/ProjectTerminal";
 import { SettingsCommandTerminal } from "./components/SshConnectTerminal";
@@ -1772,7 +1773,9 @@ export default function App({ runtime, projectId, pane }: { runtime: RuntimeInfo
   const codeTab = requestedCodeTab
     ? (codeTabs.find((tab) => sameCodeTab(tab, requestedCodeTab)) ?? null)
     : null;
-  let activeWorkspaceView: "files" | "artifacts" | "experiments" | "terminal" | null = null;
+  const researchAvailable = runtime.kind === "local" && !!activeProject && !activeProject.scratch && !isDemoProjectId(projectId);
+  const researchHome = researchAvailable && !activeSessionId && !panelOpen && location.searchStr === "?section=home";
+  let activeWorkspaceView: "files" | "artifacts" | "experiments" | "terminal" | "research" | null = researchHome ? "research" : null;
   if (panelOpen) {
     if (expTab || codeTab) activeWorkspaceView = "experiments";
     else if (fileTab) activeWorkspaceView = fileTab.source === "artifacts" ? "artifacts" : "files";
@@ -1991,6 +1994,7 @@ export default function App({ runtime, projectId, pane }: { runtime: RuntimeInfo
             find={mainFind}
             projectId={projectId}
             projectName={projectLabel(activeProject)}
+            projectHome={researchHome ? <main className="min-h-0 flex-1 overflow-auto p-5" aria-label={m.workspace_research()}><h1 className="text-xl">{m.workspace_research()} · <bdi>{projectLabel(activeProject)}</bdi></h1><BatchStatusPanel key={projectId} projectId={projectId} onOpenRun={openRunPage} /></main> : undefined}
             contentLoading={conversationLoading}
             contentError={conversationError || null}
             onRetryContent={retryConversation}
@@ -2064,6 +2068,7 @@ export default function App({ runtime, projectId, pane }: { runtime: RuntimeInfo
             findOpen={mainFind[0] !== null}
             onFind={() => mainFind[1](Date.now())}
             onArtifacts={() => focusOpenedTab("artifacts", openArtifactsTab)}
+            onResearch={researchAvailable ? () => void router.navigate({ href: `${taskLocation(projectId, null)}?section=home` }) : undefined}
             onExperiments={() => focusOpenedTab("experiments", openExperimentsTab)}
             onSideChat={activeSessionId ? () => void startSideChat(activeSessionId, "") : undefined}
             sessions={sessionsQuery.data ?? []}

@@ -124,6 +124,7 @@ export function safeLocation(value: unknown): string | null {
   const destination = parseDestination(pathname);
   if (!destination || destination.kind === "resume") return null;
   const search = new URLSearchParams(query);
+  if (destination.kind === "task" && !destination.sessionId && query === "section=home") return value;
   if ([...search.keys()].some((key) => key !== "pane") || search.getAll("pane").length > 1) return null;
   if (search.has("pane")) {
     try { if (!parsePane(JSON.parse(search.get("pane") ?? ""))) return null; } catch { return null; }

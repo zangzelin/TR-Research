@@ -321,6 +321,7 @@ fn valid_location(location: &str) -> bool {
     if !valid_path || query.is_empty() {
         return valid_path;
     }
+    if matches!(parts.as_slice(), ["", "projects", _, "tasks", "new"]) && query == "section=home" { return true; }
     let Ok(url) = reqwest::Url::parse(&format!("http://localhost/?{query}")) else {
         return false;
     };

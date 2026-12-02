@@ -4495,6 +4495,7 @@ export function ChatPanel({
   contentLoading = false,
   contentError = null,
   onRetryContent,
+  projectHome,
   railHeader,
   railWidth,
   onResizeRail,
@@ -4539,6 +4540,7 @@ export function ChatPanel({
   contentError?: string | null;
   onRetryContent?: () => void;
   /** Brand and project creation controls at the top of the rail. */
+  projectHome?: React.ReactNode;
   railHeader?: React.ReactNode;
   railWidth?: number;
   onResizeRail?: (event: React.PointerEvent) => void;
@@ -7947,7 +7949,7 @@ export function ChatPanel({
             <MessagesSquare size={22} />
             <p className="m-0 text-balance">{m.side_chat_empty()}</p>
           </div>
-        ) : !threadMounted ? (
+        ) : !threadMounted && projectHome ? projectHome : !threadMounted ? (
           <div className="chat-empty min-h-0 flex-1 flex flex-col items-center justify-center-safe overflow-y-auto text-text px-8 before:h-8 before:shrink-0 after:h-8 after:shrink-0 text-center [&_h2]:m-0 [&_h2]:text-5xl [&_h2]:font-medium [&_h2]:tracking-tight [&_h2]:text-text">
             <div className="chat-empty-mark w-10.5 h-10.5 mb-5.5 [&_svg]:block [&_svg]:w-full [&_svg]:h-full">
               <BrandMark />

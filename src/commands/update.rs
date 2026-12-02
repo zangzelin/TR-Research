@@ -32,6 +32,7 @@ use crate::updates::{self, Outcome, UpdateTarget};
 /// respawning on every command. A foreground run records too — a user who fixes
 /// the cause and updates by hand should not stay stuck behind the backoff.
 pub async fn run(args: crate::UpdateArgs) -> Result<()> {
+    if super::super::updates::SOURCE_CANDIDATE { return Err(anyhow!("No updates are distributed for this source candidate.")); }
     // Checked before `apply` so a switched-off install never records a failed
     // attempt — nothing was attempted, and the backoff must not be waiting on it
     // if the user turns updates back on.

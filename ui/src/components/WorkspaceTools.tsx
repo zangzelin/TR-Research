@@ -9,7 +9,7 @@ import { statusLabel } from "./StatusBadge";
 
 import { TARGET_LABELS } from "../computeTargets";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, FlaskConical, HelpCircle, FolderOpen, Package, GitBranch, Cpu, MessagesSquare, Plus, Search, Terminal } from "lucide-react";
+import { ChevronDown, ChevronRight, BookOpen, FlaskConical, HelpCircle, FolderOpen, Package, GitBranch, Cpu, MessagesSquare, Plus, Search, Terminal } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import { countChanges, parseDiffFiles } from "./GitDiff";
@@ -25,13 +25,13 @@ import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { appHotkeys } from "../hotkeys";
 import { navigateKeyboardList, navigateKeyboardRow } from "../keyboardNavigation";
 
-export function WorkspaceTools({ expanded, experiments, runs, onOpenExperiment, rightOffset, activeView, projectId, onCompute, sessionId, busy, onChanges, onFiles, onTerminal, findOpen, onFind, onArtifacts, onExperiments, onSideChat, sessions, onSelectSideChat, onOpenDelegate }: {
+export function WorkspaceTools({ expanded, experiments, runs, onOpenExperiment, rightOffset, activeView, projectId, onCompute, sessionId, busy, onChanges, onFiles, onTerminal, findOpen, onFind, onArtifacts, onExperiments, onResearch, onSideChat, sessions, onSelectSideChat, onOpenDelegate }: {
   expanded: boolean;
   experiments: Experiment[];
   runs: Run[];
   onOpenExperiment: (id: string, runId: string) => void;
   rightOffset?: number;
-  activeView: "files" | "artifacts" | "experiments" | "terminal" | null;
+  activeView: "files" | "artifacts" | "experiments" | "research" | "terminal" | null;
   projectId: string;
   onCompute: () => void;
   sessionId: string | null;
@@ -43,6 +43,7 @@ export function WorkspaceTools({ expanded, experiments, runs, onOpenExperiment, 
   onFind: () => void;
   onArtifacts: () => void;
   onExperiments: () => void;
+  onResearch?: () => void;
   /** Absent until there is a chat to branch from. */
   onSideChat?: () => void;
   sessions: ChatSession[];
@@ -66,10 +67,11 @@ export function WorkspaceTools({ expanded, experiments, runs, onOpenExperiment, 
     { id: "files", label: m.app_files(), Icon: FolderOpen, onClick: onFiles, shortcut: appHotkeys["files.open"].hotkey },
     { id: "artifacts", label: m.app_artifacts(), Icon: Package, onClick: onArtifacts, shortcut: appHotkeys["artifacts.open"].hotkey },
     { id: "experiments", label: m.app_experiments(), Icon: FlaskConical, onClick: onExperiments, shortcut: appHotkeys["experiments.open"].hotkey },
+    ...(onResearch ? [{ id: "research", label: m.workspace_research(), Icon: BookOpen, onClick: onResearch, shortcut: undefined } as const] : []),
     { id: "terminal", label: m.workspace_terminal(), Icon: Terminal, onClick: onTerminal, shortcut: appHotkeys["terminal.open"].hotkey },
   ] as const).map((item) => ({
     ...item,
-    onClick: opened(item.id, item.onClick),
+    onClick: item.id === "research" ? item.onClick : opened(item.id, item.onClick),
     pressed: item.id === "search" ? findOpen : activeView === item.id,
     ariaShortcut: typeof item.shortcut === "string" ? `${item.shortcut.replace("Mod+", "Meta+")} ${item.shortcut.replace("Mod+", "Control+")}` : undefined,
   }));
@@ -97,10 +99,12 @@ export function WorkspaceTools({ expanded, experiments, runs, onOpenExperiment, 
       ) : (
         <nav data-keyboard-list aria-label={m.workspace_tools_heading()} onKeyDown={navigateKeyboardList} className="workspace-tools-card flex w-60 flex-col gap-0.5 rounded-xl border border-border bg-background px-1.5 py-2 shadow-control-subtle">
           <h2 className="m-0 px-2 pt-1 pb-2 text-sm font-normal text-subtext">{m.workspace_tools_heading()}</h2>
-          {items.filter((item) => item.id !== "files" && item.id !== "terminal").map(({ id, label: itemLabel, Icon, onClick, shortcut, ariaShortcut }) => (
+          {items.filter((item) => item.id !== "files" && item.id !== "terminal").map(({ id, label: itemLabel, Icon, onClick, shortcut, ariaShortcut, pressed }) => (
             <MenuItem key={id} data-keyboard-item className="min-h-7 py-1"
               data-onboarding={id === "artifacts" ? "nav-artifacts" : undefined}
               data-tip={shortcut ? formatForDisplay(shortcut) : undefined}
+              active={pressed}
+              aria-pressed={pressed}
               aria-label={itemLabel}
               aria-keyshortcuts={ariaShortcut}
               onClick={onClick}>

@@ -1,111 +1,40 @@
-<div align="center">
+# TR Research Workspace — source candidate RC1
 
-<h1><img src=".github/readme-assets/openresearch.svg" alt="" width="56" align="absmiddle" /> OpenResearch</h1>
+TR 是基于 [alphaXiv/OpenResearch](https://github.com/alphaXiv/OpenResearch) 的独立修改版，不是 alphaXiv 的官方项目或发行包。上游基线：`e9b80a661ef260729816b3e2675f2143f64ffa34`。保留原始 [MIT 版权声明及许可](LICENSE)，第三方文件仍适用各自的许可。
 
-The local-first harness & workspace for research agents.
+**这是供审查的源码，不是桌面安装包。** 本候选只移植了通用的本地研究入口、批次状态和原运行证据跳转。它不会替你提交候选或恢复外部调度，也不包含真实项目、实验结果、私有评测器、机构标志或任何账号配置。原版的其他文档和产品名称保留作上游参考；其中的下载、反馈、服务与发行说明不代表本候选的下载或支持渠道。
 
-<p><em>an <a href="https://alphaxiv.org"><img src=".github/readme-assets/alphaxiv.svg" alt="" width="18" height="18" align="absmiddle" /> alphaXiv</a> project</em></p>
+## 三分钟理解这一版
 
-<p>
-<a href="https://github.com/alphaXiv/OpenResearch/releases/latest"><img src="https://img.shields.io/github/v/release/alphaXiv/OpenResearch?style=flat-square" alt="Latest release" /></a>
-<a href="https://github.com/alphaXiv/OpenResearch/blob/main/LICENSE"><img src="https://img.shields.io/github/license/alphaXiv/OpenResearch?style=flat-square" alt="License" /></a>
-</p>
+1. 在本地普通项目打开 **Workspace → Research**（工作区 → 研究）。它与 Experiments 同级；示例项目、临时聊天与远程工作区不显示这一入口。
+2. 展开 **Batch status**。没有绑定时显示未关联，不按实验数量推测进度。在原生选择器中选已有的批次目录后，从 `state.json` 读取此项目的轮次摘要。绑定保存在本机，不会写回台账。
+3. 每轮分别显示结算阶段与台账报告的证据状态；只有项目、实验、运行三者都能与现有记录匹配时才出现原运行按钮。**台账的 verified 不是 TR 对任意算法独立认证的标章。** 查看与刷新不创建运行。
 
-<p><a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ru.md">Русский</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.te.md">తెలుగు</a></p>
+## 完全合成的评测与台账
 
-<p><img src=".github/readme-assets/openresearch-demo.gif" alt="OpenResearch desktop app: an agent searches alphaXiv to diagnose a training run, then opens its Trackio charts and result figures" width="680" /></p>
+要求 Python 3，仅用标准库。在源码根目录执行：
 
-<hr />
-
-<p>Whether you’re looking for a copilot or an autoresearch tool, OpenResearch will accelerate your work. Launch research agents that can review literature, develop hypotheses, run experiments, and produce research artifacts.</p>
-
-<p>
-<a href="https://openresearch.sh/dl/macos?src=github"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme-assets/download-macos-dark.svg"><img src=".github/readme-assets/download-macos.svg" alt="Download OpenResearch for macOS" width="220" height="44" /></picture></a>
-<a href="https://openresearch.sh/dl/windows?src=github"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme-assets/download-windows-dark.svg"><img src=".github/readme-assets/download-windows.svg" alt="Download OpenResearch for Windows (Beta)" width="220" height="44" /></picture></a>
-<a href="https://openresearch.sh/dl/linux_x64?src=github"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme-assets/download-linux-dark.svg"><img src=".github/readme-assets/download-linux.svg" alt="Download OpenResearch for Linux" width="220" height="44" /></picture></a>
-</p>
-
-<p>
-<a href="https://openresearch.sh/docs"><img src=".github/readme-assets/action-documentation.svg" alt="Documentation" width="132" height="24" /></a><img src=".github/readme-assets/action-separator.svg" alt=" · " width="12" height="24" />
-<a href="https://github.com/alphaXiv/OpenResearch/releases"><img src=".github/readme-assets/action-releases.svg" alt="Releases" width="78" height="24" /></a>
-</p>
-
-<p><sub>macOS 11+ · Windows beta requires <a href="https://gitforwindows.org">Git for Windows</a> · <a href="https://openresearch.sh/docs/install">Linux</a> app needs glibc 2.35+</sub></p>
-
-<p><a href="https://trendshift.io/repositories/89363"><img src="https://trendshift.io/api/badge/repositories/89363" alt="GitHub Trending: #1 Repository of the Day" width="250" height="55" /></a>
-<a href="https://trendshift.io/repositories/89363?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-89363" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/89363/daily?language=Rust" alt="alphaXiv/OpenResearch | Trendshift" width="250" height="55" /></a></p>
-
-</div>
-
-## Get started
-
-**We recommend using the OpenResearch desktop app.** Download it for your platform:
-
-- [macOS](https://openresearch.sh/dl/macos?src=github)
-- [Windows (Beta)](https://openresearch.sh/dl/windows?src=github)
-- Linux: [x86_64](https://openresearch.sh/dl/linux_x64?src=github) · [ARM64](https://openresearch.sh/dl/linux_arm64?src=github)
-
-<details>
-<summary>Prefer the standalone CLI? Install on macOS or Linux</summary>
-
-```sh
-curl -LsSf https://openresearch.sh/install.sh | sh
-orx up
+```bash
+python3 -I examples/public-batch/evaluate.py ./toy-batch --project example-project
 ```
 
-`orx up` opens the local dashboard at `http://127.0.0.1:4791`.
+示例用两个预测规则对同一组四个整数打分，指标是平均绝对误差，越低越好。输出 `scores.json` 和 `state.json`；目录已存在则拒绝覆盖。对照结果：常数规则 3.0，线性规则 0.0。要在自己的**临时测试项目**中绑定，请将 `example-project` 换成该项目的 ID。这个示例没有实际提交 OpenResearch 运行，因此也不会伪造原运行按钮。
 
-On a managed Mac, device-management policies may block the CLI installed by
-`install.sh` because it is not yet signed. Use the signed and notarized desktop
-app instead. You can also install `orx` for your terminal from the app's
-Settings → Updates → **Install the `orx` command**.
+## 构建与审查
 
-</details>
+使用 [上游开发说明](AGENTS.md)中的 Rust、Node 和 pnpm 版本。建议在单独的用户环境或临时测试数据目录验证，不要指向日常桌面应用数据库。
 
-Create an account at [openresearch.sh](https://openresearch.sh) to receive email
-updates and use managed OpenResearch compute.
+```bash
+pnpm --dir ui install --frozen-lockfile
+```
+```bash
+pnpm --dir ui build
+```
+```bash
+cargo build --locked --bin orx
+```
+```bash
+cargo test --locked --bin orx commands::up::batch_status::tests
+```
 
-## How it works
-
-**Use your favorite coding agent.** OpenResearch works natively with <img src=".github/readme-assets/claude.svg" alt="" width="18" height="18" align="texttop" /> Claude Code,
-<img src=".github/readme-assets/codex.svg" alt="" width="18" height="18" align="texttop" /> Codex,
-<img src=".github/readme-assets/opencode.svg" alt="" width="18" height="18" align="texttop" /> OpenCode,
-<img src=".github/readme-assets/cursor.svg" alt="" width="18" height="18" align="texttop" /> Cursor, and
-<img src=".github/readme-assets/antigravity.svg" alt="" width="18" height="18" align="texttop" /> Google Antigravity.
-You can also [use a local model](https://openresearch.sh/docs/agents) with OpenCode through
-<img src=".github/readme-assets/lmstudio.svg" alt="" width="18" height="18" align="texttop" /> LM Studio,
-<img src=".github/readme-assets/omlx.svg" alt="" width="18" height="18" align="texttop" /> oMLX,
-<img src=".github/readme-assets/rapid-mlx.svg" alt="" width="18" height="18" align="texttop" /> Rapid-MLX,
-<img src=".github/readme-assets/ollama.svg" alt="" width="18" height="18" align="texttop" /> Ollama, or a custom endpoint.
-
-**Ground research hypotheses in the latest literature.** OpenResearch integrates with <img src=".github/readme-assets/alphaxiv.svg" alt="" width="18" height="18" align="absmiddle" /> alphaXiv, <img src=".github/readme-assets/biorxiv.svg" alt="" width="18" height="18" align="absmiddle" /> bioRxiv, and <img src=".github/readme-assets/pubmed.svg" alt="" width="18" height="18" align="absmiddle" /> PubMed so agents can find relevant papers, develop informed hypotheses, and connect their experiments to existing research.
-
-**Choose your compute.** Run experiments locally or use SSH,
-Slurm,
-<img src=".github/readme-assets/kubernetes.svg" alt="" width="18" height="18" align="texttop" /> Kubernetes,
-<img src=".github/readme-assets/modal.svg" alt="" width="18" height="18" align="texttop" /> Modal,
-<img src=".github/readme-assets/thinking-machines.svg" alt="" width="18" height="18" align="texttop" /> Tinker,
-<img src=".github/readme-assets/ray.svg" alt="" width="18" height="18" align="texttop" /> Ray,
-<img src=".github/readme-assets/huggingface.svg" alt="" width="18" height="18" align="texttop" /> Hugging Face Jobs, and
-managed OpenResearch compute.
-
-**Give agents a memory of every experiment.** OpenResearch records every experiment in a local SQL database and keeps its logs, code,
-and artifacts on your machine so that agents can
-learn from past results and decide what to try next. The desktop app makes it
-easy to see what your agents have done and inspect the evidence behind each result.
-
-**Keep and own your research.** Run entirely locally. We don't collect your code or agent traces. Your projects,
-conversations, experiments, logs, and artifacts stay on your machine, under your
-control.
-
-## Usage analytics
-
-Official release builds send opt-out, coarse product analytics events and detailed agent feedback in the background tied to a random
-installation ID. Your code, prompts, file contents or paths,
-repository names, tokens, emails, or project and experiment identifiers are not collected. Anonymized token/message counts are used to identify
-which models are being used across OpenResearch and can be seen at https://openresearch.sh/rankings. Feedback reports from the agent are sent for
-bug reports, feature requests, and general frustrations about OpenResearch. Agents are
-instructed to sanitize reports to exclude any sensitive information about your research or code. 
-
-You can turn off all usage analytics and agent feedback in the desktop app's
-Settings or with `orx telemetry off`.
+RC1 不提供签名安装包或自己的更新站；未启用上游 GitHub Actions、自动安装更新或应用内问题反馈按钮。没有修改上游代码中明确由用户触发的其他在线服务；不要把本候选当作断网环境或独立托管的全套服务。上游原始 README 在 [README.upstream.md](README.upstream.md)。本版不含私有版的想法图谱、协议导入、自动核验后端和多人结论工作流。公开发布前请确认名称、依赖与第三方素材授权，并指定独立维护渠道。
