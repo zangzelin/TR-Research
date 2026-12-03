@@ -4,13 +4,17 @@
 
 [简体中文](README.zh.md)
 
-Track a batch of experiments on your own machine and open the run behind a result. TR Research is an independently maintained fork of [OpenResearch](https://github.com/alphaXiv/OpenResearch), not an official alphaXiv release. **RC1 is a source release candidate; there is no desktop installer.**
+[OpenResearch](https://github.com/alphaXiv/OpenResearch) lets you run experiments. TR Research adds a local **Research** view alongside **Experiments** so you can see how far a batch has progressed, check which results the evaluator verified, and open the run behind a result.
+
+- **Tell a finished run from a finished batch.** A run can end before its result is verified. Even if one round passes, the next round may not have started. The batch record shows where work stopped.
+- **Open the run that produced the result.** If an experiment ran twice, the link opens the recorded attempt, not the latest one. If the project, experiment and run IDs don't all match, no link is shown.
+- **Inspect progress without restarting work.** Opening or refreshing the panel reads the local batch record. It doesn't change the record, resume the scheduler or submit another run.
+
+This fork is independently maintained, not an official alphaXiv release. **RC1 is a source release candidate; there is no desktop installer.**
 
 ## Check a batch
 
-In a regular local project, choose **Workspace → Research → Batch status**. Use the folder picker to link an existing batch directory. The panel reads that project’s rounds from `state.json`. Until you link a directory, it shows no progress estimate.
-
-A finished run and a settled batch are different things. Each round shows the status and evidence recorded in the batch file. When the project, experiment and run IDs match a local record, you can open that exact run. Refreshing the panel neither writes to the batch file nor starts another run. A `verified` label reports the evaluator’s decision, not an independent assessment by TR Research.
+In a regular local project, choose **Workspace → Research → Batch status** and select an existing batch directory. The panel reads that project's rounds from `state.json`. Until you link a directory, it shows no progress estimate. A `verified` label reports the evaluator's decision, not an independent assessment by TR Research.
 
 ## Try it with four numbers
 
